@@ -12,7 +12,7 @@ if (installed === null || JSON.parse(installed).version !== expected) {
   process.exitCode = 1;
 } else {
   await mkdir(local('./dist/'), { recursive: true });
-  for (const file of ['index.html', 'styles.css', 'app.mjs', 'flow.mjs', 'view.mjs']) {
+  for (const file of ['index.html', 'styles.css', 'app.mjs', 'flow.mjs', 'view.mjs', 'camera.mjs']) {
     await copyFile(local('./src/' + file), local('./dist/' + file));
   }
   await copyFile(local('./node_modules/vue/dist/vue.runtime.esm-browser.prod.js'), local('./dist/vue.mjs'));

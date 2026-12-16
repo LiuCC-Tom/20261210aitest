@@ -7,6 +7,7 @@ createApp({
     const state = reactive(initialState());
     const flow = createFlow(state);
     const heading = ref(null);
+    const media = { video: ref(null), canvas: ref(null), action: ref(null) };
     let countdown;
 
     function leavePage() {
@@ -36,7 +37,10 @@ createApp({
     watch(() => state.error, value => {
       if (value && state.step !== 'notice') document.getElementById('flow-error')?.focus();
     }, { flush: 'post' });
+    watch(() => state.camera, value => {
+      if (value === 'preview' || value === 'captured') media.action.value?.focus();
+    }, { flush: 'post' });
 
-    return () => renderFlow(h, state, flow, heading);
+    return () => renderFlow(h, state, flow, heading, media);
   },
 }).mount('#app');

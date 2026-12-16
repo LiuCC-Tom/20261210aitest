@@ -1,15 +1,18 @@
+import { createCamera } from './camera.mjs';
+
 const rejectedVerification = '驗證未通過。請重新檢查卡碼與身分資料，並請操作員再次確認在場。';
 const disconnected = '目前無法取得測試站的回應。請確認本機服務已啟動，再試一次。';
 
 export function initialState() {
   return {
-    step: 'notice', notice: '', error: '', busy: false, remaining: 0,
+    step: 'notice', notice: '', error: '', busy: false, remaining: 0, camera: 'idle',
     cardCodeA: '', cardCodeB: '', factor: '', factorValue: '',
     password: '', confirmation: '',
   };
 }
 
-export function createFlow(state, { fetch: send = globalThis.fetch, now = Date.now } = {}) {
+export function createFlow(state, { fetch: send = globalThis.fetch, now = Date.now, camera } = {}) {
+  const presenceCamera = createCamera(state, camera);
   let request;
   let resetToken = '';
   let lockedUntil = 0;
@@ -83,8 +86,16 @@ export function createFlow(state, { fetch: send = globalThis.fetch, now = Date.n
     show('presence');
   }
 
+  function openCamera(video, canvas) {
+    if (state.step === 'presence') return presenceCamera.start(video, canvas);
+  }
+
+  function captureCamera() {
+    if (state.step === 'presence') presenceCamera.capture();
+  }
+
   function continueFromPresence() {
-    if (state.step === 'presence') show('identity');
+    if (state.step === 'presence' && presenceCamera.confirm()) show('identity');
   }
 
   function selectFactor(factor) {
@@ -155,6 +166,7 @@ export function createFlow(state, { fetch: send = globalThis.fetch, now = Date.n
   }
 
   function leave() {
+    presenceCamera.clear();
     request?.abort();
     request = undefined;
     state.busy = false;
@@ -163,5 +175,8 @@ export function createFlow(state, { fetch: send = globalThis.fetch, now = Date.n
     show(state.remaining > 0 ? 'locked' : state.notice ? 'card' : 'notice');
   }
 
-  return { loadNotice, continueFromCard, continueFromPresence, selectFactor, verify, reset, tick, restart, leave };
+  return {
+    loadNotice, continueFromCard, openCamera, captureCamera, continueFromPresence,
+    selectFactor, verify, reset, tick, restart, leave,
+  };
 }

@@ -43,7 +43,26 @@ test('TC-013 內外碼有個別標籤，使用原生表單提交前往在場說�
   assert.match(copy(view()), /法律責任/);
   assert.match(copy(view()), /present/);
   assert.equal(find('input'), undefined);
-  assert.equal(find('video'), undefined);
+  assert.equal(find('video').props.hidden, true);
+});
+
+test('TC-014 相機狀態可辨識，只有拍攝後才提供確認按鈕', () => {
+  const { state, find, view } = setup('presence');
+  assert.match(copy(view()), /啟用相機/);
+  assert.doesNotMatch(copy(view()), /確認畫面，繼續/);
+  state.camera = 'opening';
+  assert.match(copy(find('p', { role: 'status' })), /相機/);
+  assert.equal(find('button', { disabled: true }).props.disabled, true);
+  state.camera = 'preview';
+  assert.match(copy(view()), /拍攝一張畫面/);
+  assert.equal(find('video').props.hidden, false);
+  state.camera = 'captured';
+  assert.match(copy(view()), /確認畫面，繼續/);
+  assert.equal(find('video').props.hidden, true);
+  assert.equal(find('canvas', { role: 'img' }).props.hidden, false);
+  state.camera = 'idle';
+  state.error = '無法開啟相機。';
+  assert.match(copy(find('p', { role: 'alert' })), /相機/);
 });
 
 test('TC-013 以原生單選群組控制身分資料欄，切換後移除先前輸入', () => {

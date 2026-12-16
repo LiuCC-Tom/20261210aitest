@@ -3,15 +3,20 @@ const steps = [
   ['identity', '身分驗證'], ['password', '設定新密碼'],
 ];
 const titles = {
-  notice: '載入測試站', card: '輸入學生證內碼與外碼', presence: '請操作員確認在場',
+  notice: '載入測試站', card: '輸入學生證內碼與外碼', presence: '確認本機相機畫面',
   identity: '選擇身分驗證方式', password: '設定新的測試密碼', done: '密碼重設成功',
   locked: '測試站暫時鎖定', expired: '重設授權已失效', unknown: '無法確認重設結果',
 };
+const cameraStatus = {
+  opening: '正在啟用相機。請允許相機權限，或取消。',
+  preview: '相機預覽已開啟，可以拍攝一張畫面。',
+  captured: '已停止相機。請確認暫存畫面，或取消並清除。',
+};
 
-export function renderFlow(h, state, flow, headingRef) {
-  function button(label, action, disabled = false, secondary = false) {
+export function renderFlow(h, state, flow, headingRef, mediaRefs = {}) {
+  function button(label, action, disabled = false, secondary = false, ref) {
     return h('button', {
-      type: action ? 'button' : 'submit', onClick: action, disabled,
+      type: action ? 'button' : 'submit', onClick: action, disabled, ref,
       class: secondary ? 'button secondary' : 'button primary',
     }, label);
   }
@@ -66,6 +71,42 @@ export function renderFlow(h, state, flow, headingRef) {
     ], '驗證身分');
   }
 
+  function presence() {
+    const { video, canvas, action } = mediaRefs;
+    const open = () => flow.openCamera(video?.value, canvas?.value);
+    const cameraButtons = {
+      idle: ['啟用相機', open],
+      opening: ['相機啟用中', open],
+      preview: ['拍攝一張畫面', flow.captureCamera],
+      captured: ['確認畫面，繼續身分驗證', flow.continueFromPresence],
+    };
+    const [label, onClick] = cameraButtons[state.camera];
+    return [
+      h('aside', { class: 'notice', 'aria-labelledby': 'legal-title' }, [
+        h('h3', { id: 'legal-title' }, '法律責任警語草案 · 待校方核准'),
+        h('p', null, state.notice),
+      ]),
+      h('p', { id: 'camera-help' }, '啟用相機後，請在 30 秒內拍攝並確認一張畫面。畫面只供本頁確認，操作結束即清除。'),
+      h('video', {
+        ref: video, class: 'camera-media', muted: true, playsinline: true,
+        hidden: state.camera !== 'preview', 'aria-label': '本機相機即時預覽',
+      }),
+      h('canvas', {
+        ref: canvas, class: 'camera-media', width: 0, height: 0,
+        hidden: state.camera !== 'captured', role: 'img', 'aria-label': '待確認的本機暫存畫面',
+      }),
+      h('p', null, [
+        '此步驟只確認畫面。送出身分資料前仍須由操作員在本機後端主控台輸入 ',
+        h('code', null, 'present'),
+        '，建立一次性的測試在場確認。',
+      ]),
+      h('div', { class: 'actions', 'aria-describedby': 'camera-help' }, [
+        button(label, onClick, state.camera === 'opening', false, action),
+        button('取消並清除', flow.restart, false, true),
+      ]),
+    ];
+  }
+
   let content;
   switch (state.step) {
     case 'notice':
@@ -79,21 +120,7 @@ export function renderFlow(h, state, flow, headingRef) {
       ], '繼續至現場確認');
       break;
     case 'presence':
-      content = [
-        h('aside', { class: 'notice', 'aria-labelledby': 'legal-title' }, [
-          h('h3', { id: 'legal-title' }, '法律責任警語草案 · 待校方核准'),
-          h('p', null, state.notice),
-        ]),
-        h('p', null, [
-          '請操作員在場協助。準備送出身分資料時，由操作員在本機後端主控台輸入 ',
-          h('code', null, 'present'),
-          '，建立一次性的測試在場確認。',
-        ]),
-        h('div', { class: 'actions' }, [
-          button('已閱讀，繼續身分驗證', flow.continueFromPresence),
-          button('取消並清除', flow.restart, false, true),
-        ]),
-      ];
+      content = presence();
       break;
     case 'identity':
       content = identity();
@@ -140,6 +167,9 @@ export function renderFlow(h, state, flow, headingRef) {
 
   const active = steps.findIndex(([key]) => key === state.step);
   const completed = state.step === 'done' ? steps.length : active;
+  const status = state.busy ? '測試站處理中，請稍候。'
+    : state.step === 'locked' && state.remaining === 0 ? '現在可以重新開始。'
+      : state.step === 'presence' ? cameraStatus[state.camera] : '';
   return h('div', { class: 'layout' }, [
     h('aside', { class: 'progress', 'aria-label': '重設步驟' }, [
       h('h2', { class: 'progress-title' }, '重設步驟'),
@@ -160,9 +190,8 @@ export function renderFlow(h, state, flow, headingRef) {
         class: state.error ? 'message error' : 'sr-only',
       }, state.error),
       h('p', {
-        role: 'status', class: state.busy ? 'message loading' : 'sr-only',
-      }, state.busy ? '測試站處理中，請稍候。'
-        : state.step === 'locked' && state.remaining === 0 ? '現在可以重新開始。' : ''),
+        role: 'status', class: status ? 'message loading' : 'sr-only',
+      }, status),
       content,
     ]),
   ]);

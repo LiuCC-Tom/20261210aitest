@@ -6,7 +6,7 @@
 
 ## What Changes
 
-建立本機測試用 v1 API、合成學生資料、測試現場確認、一次性授權、限流及五階段文件，並提供繁體中文自助重設介面。
+建立本機測試用 v1 API、合成學生資料、測試現場確認、一次性授權、限流及五階段文件，提供具本機相機預覽與暫存畫面確認的繁體中文自助重設介面，並以固定套件鎖檔重現建置。
 
 ## Capabilities
 
@@ -20,4 +20,4 @@
 
 ## Impact
 
-涵蓋 docs、backend、frontend、tests 及本變更。正式 AD、資料庫、RFID、相機與部署均留待後續。
+涵蓋 docs、backend、frontend、tests 及本變更。正式 AD、資料庫、RFID 與部署均留待後續。

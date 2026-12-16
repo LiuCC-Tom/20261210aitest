@@ -27,11 +27,13 @@ test('TC-012 未明示測試模式時前端服務退出', () => {
 test('TC-012 本機服務限制靜態路徑、Host、Origin 和請求本文', async t => {
   const dir = await mkdtemp(join(tmpdir(), 'card-reset-assets-'));
   await writeFile(join(dir, 'index.html'), '<!doctype html><title>本機測試</title>');
+  await writeFile(join(dir, 'camera.mjs'), 'export {};');
   const server = createKioskHost(dir);
   server.listen(18742, '127.0.0.1');
   t.after(async () => {
     await new Promise(done => server.close(done));
     await unlink(join(dir, 'index.html'));
+    await unlink(join(dir, 'camera.mjs'));
     await rmdir(dir);
   });
   await once(server, 'listening');
@@ -41,7 +43,8 @@ test('TC-012 本機服務限制靜態路徑、Host、Origin 和請求本文', as
   assert.match(await page.text(), /本機測試/);
   assert.equal(page.headers.get('cache-control'), 'no-store');
   assert.match(page.headers.get('content-security-policy'), /frame-ancestors 'none'/);
-  assert.match(page.headers.get('permissions-policy'), /camera=\(\)/);
+  assert.equal(page.headers.get('permissions-policy'), 'camera=(self), microphone=()');
+  assert.equal((await fetchLocal('/camera.mjs')).status, 200);
   assert.equal((await fetchLocal('/host.mjs')).status, 404);
   assert.equal((await fetchLocal('/api/v1/notice?extra')).status, 404);
   assert.equal((await submit('verify', fixture, 'http://localhost:18742')).status, 403);

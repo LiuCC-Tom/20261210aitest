@@ -64,6 +64,14 @@ body { margin: 0; }
 .choice input { margin: 0; width: 1.1rem; height: 1.1rem; }
 .notice { border-inline-start: 0.25rem solid #a45c10; background: #fff4df; color: #512b08; padding: 0.85rem 1rem; margin-block: 0 1rem; }
 .notice h3 { margin: 0 0 0.35rem; font-size: 1rem; }
+.camera-media:not([hidden]) {
+  display: block;
+  max-width: 100%;
+  max-height: 24rem;
+  margin-block-end: 1rem;
+  border: 1px solid var(--border);
+  border-radius: 0.4rem;
+}
 .actions { display: flex; flex-wrap: wrap; align-items: center; gap: 0.65rem; margin-block-start: 1.25rem; }
 .button { min-height: 2.9rem; padding: 0.55rem 0.9rem; border: 1px solid var(--primary); border-radius: 0.4rem; font: inherit; font-weight: 700; cursor: pointer; }
 .primary { background: var(--primary); color: #fff; }

@@ -19,6 +19,7 @@ const assets = new Map([
   ['/app.mjs', ['app.mjs', scripts]],
   ['/view.mjs', ['view.mjs', scripts]],
   ['/flow.mjs', ['flow.mjs', scripts]],
+  ['/camera.mjs', ['camera.mjs', scripts]],
   ['/vue.mjs', ['vue.mjs', scripts]],
 ]);
 
@@ -67,7 +68,7 @@ export function createKioskHost(directory = dist) {
     response.setHeader('Cache-Control', 'no-store');
     response.setHeader('X-Content-Type-Options', 'nosniff');
     response.setHeader('Referrer-Policy', 'no-referrer');
-    response.setHeader('Permissions-Policy', 'camera=(), microphone=()');
+    response.setHeader('Permissions-Policy', 'camera=(self), microphone=()');
     response.setHeader('Content-Security-Policy',
       "default-src 'none'; script-src 'self'; style-src 'self'; connect-src 'self'; base-uri 'none'; form-action 'none'; frame-ancestors 'none'");
 

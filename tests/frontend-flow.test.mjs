@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import { createFlow, initialState } from '../frontend/src/flow.mjs';
+import { fakeCamera } from './camera-fixture.mjs';
 
 const notice = { status: 'pending_school_approval', text: '警語草案（待校方核准）：未經授權操作可能須負法律責任。' };
 const card = { cardCodeA: 'TEST-A1', cardCodeB: 'TEST-B1' };
@@ -17,16 +18,19 @@ function setup(options = {}) {
     if (url.endsWith('/reset')) return options.reset?.() ?? new Response(null, { status: 204 });
     throw new Error('非預期的測試路徑');
   };
-  const flow = createFlow(state, { fetch, now: options.now });
-  return { state, flow, calls };
+  const device = fakeCamera();
+  const flow = createFlow(state, { fetch, now: options.now, camera: device.options });
+  return { state, flow, calls, device };
 }
 
 async function identity(session, method = 'birthDate') {
-  const { state, flow } = session;
+  const { state, flow, device } = session;
   await flow.loadNotice();
   Object.assign(state, card);
   flow.continueFromCard();
   assert.equal(state.step, 'presence');
+  await flow.openCamera(device.video, device.canvas);
+  flow.captureCamera();
   flow.continueFromPresence();
   assert.equal(state.step, 'identity');
   flow.selectFactor(method);
