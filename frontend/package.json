@@ -1,0 +1,11 @@
+{
+  "name": "student-card-reset-test-ui",
+  "private": true,
+  "scripts": {
+    "build": "node build.mjs",
+    "start": "node host.mjs --test-kiosk"
+  },
+  "dependencies": {
+    "vue": "3.5.13"
+  }
+}

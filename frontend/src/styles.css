@@ -1,0 +1,97 @@
+:root {
+  font-family: system-ui, "Microsoft JhengHei", "PingFang TC", sans-serif;
+  color: #102d2e;
+  background: #edf5f3;
+  line-height: 1.6;
+  accent-color: #006455;
+  --muted: #435c5a;
+  --border: #bbcdc8;
+  --primary: #006052;
+}
+
+* { box-sizing: border-box; }
+body { margin: 0; }
+.shell { width: min(100% - 3rem, 64rem); margin-inline: auto; padding-block: 3.5rem; }
+.page-header { border-block-start: 0.25rem solid var(--primary); padding-block: 1.25rem 1.75rem; }
+.page-header h1 { font-size: clamp(1.85rem, 4vw, 2.9rem); line-height: 1.2; margin: 0.4rem 0 0.65rem; }
+.page-header p { color: var(--muted); margin: 0; }
+.page-header .mode { color: var(--primary); font-weight: 750; }
+.layout { display: grid; grid-template-columns: minmax(10.5rem, 1fr) minmax(0, 3fr); gap: 1.25rem; align-items: start; }
+.progress, .panel { background: #fff; border: 1px solid var(--border); border-radius: 0.85rem; }
+.progress { padding: 1rem; }
+.progress-title { margin: 0 0 0.75rem; font-size: 1rem; }
+.progress ol { margin: 0; padding: 0; list-style: none; }
+.progress li { display: flex; align-items: center; gap: 0.65rem; padding: 0.55rem; color: var(--muted); }
+.progress li[aria-current="step"] { color: #004940; background: #e1f3ee; border-radius: 0.4rem; font-weight: 750; }
+.step-number {
+  flex: 0 0 1.55rem;
+  border: 1px solid var(--border);
+  border-radius: 50%;
+  text-align: center;
+  line-height: 1.4rem;
+  font-size: 0.83rem;
+}
+.complete .step-number, [aria-current="step"] .step-number { background: var(--primary); border-color: var(--primary); color: #fff; }
+.panel { padding: clamp(1.1rem, 4vw, 2rem); min-width: 0; overflow-wrap: anywhere; }
+.panel h2 { font-size: clamp(1.35rem, 2vw, 1.8rem); margin: 0 0 0.65rem; line-height: 1.3; }
+.panel p { margin: 0 0 1rem; }
+.panel p:last-child { margin-block-end: 0; }
+.field { margin-block: 0 1rem; }
+.field label, legend { display: block; font-weight: 700; margin-block-end: 0.35rem; }
+.field input {
+  display: block;
+  width: 100%;
+  min-width: 0;
+  min-height: 2.9rem;
+  padding: 0.55rem 0.7rem;
+  border: 1px solid #738e87;
+  border-radius: 0.4rem;
+  color: inherit;
+  background: #fff;
+  font: inherit;
+}
+.identity-options { margin: 0 0 1rem; padding: 0; border: 0; min-width: 0; }
+.choice-grid { display: flex; flex-wrap: wrap; gap: 0.65rem; }
+.choice {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  padding: 0.55rem 0.75rem;
+  min-height: 2.9rem;
+  border: 1px solid var(--border);
+  border-radius: 0.4rem;
+}
+.choice input { margin: 0; width: 1.1rem; height: 1.1rem; }
+.notice { border-inline-start: 0.25rem solid #a45c10; background: #fff4df; color: #512b08; padding: 0.85rem 1rem; margin-block: 0 1rem; }
+.notice h3 { margin: 0 0 0.35rem; font-size: 1rem; }
+.actions { display: flex; flex-wrap: wrap; align-items: center; gap: 0.65rem; margin-block-start: 1.25rem; }
+.button { min-height: 2.9rem; padding: 0.55rem 0.9rem; border: 1px solid var(--primary); border-radius: 0.4rem; font: inherit; font-weight: 700; cursor: pointer; }
+.primary { background: var(--primary); color: #fff; }
+.secondary { background: #fff; color: var(--primary); }
+.primary:hover:not(:disabled) { background: #00483f; }
+.secondary:hover:not(:disabled) { background: #e1f3ee; }
+.button:disabled, .field input:disabled { color: #465553; background: #edf0ef; border-color: #94a6a2; cursor: default; }
+:focus-visible { outline: 0.2rem solid #08746a; outline-offset: 0.2rem; }
+.message { padding: 0.55rem 0.75rem; border-inline-start: 0.2rem solid; border-radius: 0.2rem; }
+.error { color: #851e22; background: #fff0ee; }
+.loading { color: #004940; background: #e1f3ee; }
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: -1px;
+  padding: 0;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+  border: 0;
+}
+
+@media (max-width: 42rem) {
+  .shell { width: calc(100% - 1.5rem); padding-block: 1.25rem; }
+  .page-header { padding-block-end: 1.15rem; }
+  .layout { grid-template-columns: minmax(0, 1fr); gap: 0.75rem; }
+  .progress { padding: 0.65rem; }
+  .progress ol { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0.25rem; }
+  .progress-title { margin-block-end: 0.25rem; }
+}
